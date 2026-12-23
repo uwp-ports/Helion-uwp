@@ -29,7 +29,17 @@ namespace Helion.Client;
 internal static partial class Libuwp
 {
     [LibraryImport("libuwp")]
+    internal static partial void uwp_GetActualSize(out int x, out int y);
+    [LibraryImport("libuwp")]
     internal static partial void uwp_GetScreenSize(out int x, out int y);
+    [LibraryImport("libuwp")]
+    internal static partial void uwp_SetScreenSize(int x, int y);
+
+    internal static void ResetResolution()
+    {
+        uwp_GetActualSize(out int uwp_w, out int uwp_h);
+        uwp_SetScreenSize(uwp_w, uwp_h);
+    }
 }
 
 /// <summary>
@@ -301,7 +311,8 @@ public class Window : GameWindow, IWindow
             switch (m_renderWindowState)
             {
                 case RenderWindowState.Fullscreen:
-                    GLFW.SetWindowMonitor(WindowPtr, monitor, 0, 0, modePtr->Width, modePtr->Height, modePtr->RefreshRate);
+                    Libuwp.ResetResolution();
+                    //GLFW.SetWindowMonitor(WindowPtr, monitor, 0, 0, modePtr->Width, modePtr->Height, modePtr->RefreshRate);
                     break;
                 case RenderWindowState.BorderlessFullscreenWindow:
                     if (OperatingSystem.IsLinux())
@@ -312,8 +323,10 @@ public class Window : GameWindow, IWindow
                     }
 
                     // Hide border before going fullscreen, otherwise taskbar gets stuck on Windows
+                    /*
                     WindowBorder = WindowBorder.Hidden;
                     WindowState = WindowState.Normal;
+                    */
 
                     // The position and size can't match the monitor dimensions exactly in Windows so add one to prevent
                     // Otherwise it gets promoted to exclusive fullscreen anyway
@@ -324,8 +337,9 @@ public class Window : GameWindow, IWindow
                         AlwaysOnTop = true;
                     }
 
-                    GLFW.GetMonitorPos(monitor, out int monitorX, out int monitorY);
-                    GLFW.SetWindowMonitor(WindowPtr, null, monitorX, monitorY, modePtr->Width, modePtr->Height + addHeight, GLFW.DontCare);
+                    //GLFW.GetMonitorPos(monitor, out int monitorX, out int monitorY);
+                    //GLFW.SetWindowMonitor(WindowPtr, null, monitorX, monitorY, modePtr->Width, modePtr->Height + addHeight, GLFW.DontCare);
+                    Libuwp.ResetResolution();
                     break;
                 case RenderWindowState.Normal:
                 default:
@@ -339,13 +353,14 @@ public class Window : GameWindow, IWindow
                     }
 
                     // Note: Wayland (at least on Gnome, Ubuntu 24.04) seems to ignore window decor settings.
-                    WindowBorder = m_config.Window.Border;
+                    // uwp: window borders causing strangeness on uwp, havent investigated yet
+                    //WindowBorder = m_config.Window.Border;
                     GLFW.SetWindowMonitor(WindowPtr, null, windowX, windowY, (int)(windowDimension.Width / m_clientScaling.X), (int)(windowDimension.Height / m_clientScaling.Y), GLFW.DontCare);
 
                     if (m_isWindows && (oldWindowState != RenderWindowState.Normal))
                     {
                         // Titlebar tends to get stuck off-screen; just center the window to ensure that doesn't happen
-                        CenterWindow();
+                        //CenterWindow();
                     }
                     break;
             }

@@ -170,8 +170,13 @@ public class PathsManager
 
         string? folder = null;
 
+        // todo: how to best check for uwp/xbox in .net?
+        if (true)
+        {
+            folder = Environment.GetEnvironmentVariable("HELION_CFG_DIR");
+        }
         // on Windows, use "~/Saved Games/Helion"
-        if (OperatingSystem.IsWindows())
+        else if (OperatingSystem.IsWindows())
         {
             var registrySavedGamesFolder = (string?)Registry.GetValue(WindowsShellFoldersKey, WindowsSavedGamesFolderGuid, null);
             if (registrySavedGamesFolder != null)
