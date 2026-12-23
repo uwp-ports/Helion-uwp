@@ -199,8 +199,8 @@ public class KeyBindingSection : IOptionSection
                             continue;
 
                         // Don't unbind if key is in automap section and this key is not
-                        if (item.Command.StartsWith("AutoMap", StringComparison.OrdinalIgnoreCase) !=
-                            commandKeys.Command.StartsWith("AutoMap", StringComparison.OrdinalIgnoreCase))
+                        if (item.Command.StartsWith("AutoMap ", StringComparison.OrdinalIgnoreCase) !=
+                            commandKeys.Command.StartsWith("AutoMap ", StringComparison.OrdinalIgnoreCase))
                             continue;
 
                         unbound = item;

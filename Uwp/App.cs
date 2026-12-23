@@ -1,6 +1,7 @@
 ﻿using Helion.Client;
 using SDL2;
 using System;
+using System.Runtime.InteropServices;
 
 /*
  * A no frills mini wrapper to kick off helion
@@ -10,6 +11,12 @@ using System;
  */
 namespace HelionUwpWrapper
 {
+    internal static partial class WadCFG
+    {
+        [LibraryImport("wadcfg")]
+        internal static partial IntPtr uwp_RunLauncher();
+    }
+
     class Wrapper
     {
         public static int Main(string[] args)
@@ -24,13 +31,12 @@ namespace HelionUwpWrapper
             // See the app cfg dir in an env var for the app to read later
             Environment.SetEnvironmentVariable("HELION_CFG_DIR", Windows.Storage.ApplicationData.Current.LocalFolder.Path);
 
+            // Kick off launcher for args
+            IntPtr ptr = WadCFG.uwp_RunLauncher();
+            string cmdline = Marshal.PtrToStringUTF8(ptr) ?? "";
+
             // UWP is now initialized, ready to launch main app code
-            // todo: mod select menu
-            Client.Main(["helion.exe",
-                "-iwad", "E:/zandronum/doom2.wad",
-                "-file", "E:/zandronum/id1.wad",
-                //"-warp", "32"
-            ]);
+            Client.Main(cmdline.Split(" "));
 
             return 0;
         }
