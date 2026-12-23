@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using Helion.Client.Input;
 using Helion.Client.Input.Controller;
 using Helion.Geometry;
@@ -20,9 +18,19 @@ using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using static Helion.Util.Assertion.Assert;
 
 namespace Helion.Client;
+
+// todo: how to preproc edits to the higher level projects?
+internal static partial class Libuwp
+{
+    [LibraryImport("libuwp")]
+    internal static partial void uwp_GetScreenSize(out int x, out int y);
+}
 
 /// <summary>
 /// A window that emits events and handles rendering.
@@ -50,7 +58,13 @@ public class Window : GameWindow, IWindow
     {
         get
         {
+#if false
             var size = m_isMacOS ? FramebufferSize : ClientSize;
+#else
+            // Both clientsize/framebuffer size are corrupted on uwp, need to patch the source of those using libuwp for now
+            Libuwp.uwp_GetScreenSize(out int uwp_w, out int uwp_h);
+            var size = new Vector2i(uwp_w, uwp_h);
+#endif
             // See UpdateWindow BorderlessFullscreen case
             if (IsWindowsBorderlessFullscreen)
                 size.Y--;

@@ -89,7 +89,13 @@ public partial class Client
         if (!m_config.Hud.AutoScale)
             return;
 
+#if false
         int ratio = Math.Clamp((int)Math.Ceiling(m_window.ClientSize.Y / 360.0), 1, 10);
+#else
+        // uwp todo: more clientsize corruption, use libuwp
+        Libuwp.uwp_GetScreenSize(out int uwp_w, out int uwp_h);
+        int ratio = Math.Clamp((int)Math.Ceiling(uwp_h / 360.0), 1, 10);
+#endif
         m_config.Hud.Scale.Set(ratio);
     }
 

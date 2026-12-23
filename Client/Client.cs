@@ -101,7 +101,11 @@ public partial class Client : IDisposable, IInputManagement
         m_archiveCollection = archiveCollection;
 
         InitTimer();
+
+// tied to windows registry garbage
+#if false
         InitGpuPreference();
+#endif
 
         m_saveGameManager = new SaveGameManager(config, m_pathsManager, m_archiveCollection, commandLineArgs.SaveDir);
         m_soundManager = new SoundManager(audioSystem, archiveCollection);
@@ -113,6 +117,8 @@ public partial class Client : IDisposable, IInputManagement
         m_config.Render.PixelGapCorrection.OnChanged += PixelGapCorrection_OnChanged;
         m_config.Hud.Scale.OnChanged += Scale_OnChanged;
 
+        // uwp likes to hog the main thread, corewindow gets it own
+        GLFWProvider.CheckForMainThread = false;
         GLFWProvider.EnsureInitialized();
         GLFWProvider.SetErrorCallback(GLFWErrorCallback);
 
@@ -127,7 +133,7 @@ public partial class Client : IDisposable, IInputManagement
         }
 
         GLFW.WindowHint(WindowHintString.WaylandAppID, "Helion");
-        m_window = new Window(AppInfo.ApplicationName, config, archiveCollection, m_fpsTracker, m_profiler, this, GlVersion.Major, GlVersion.Minor, GlVersion.Flags, 
+        m_window = new Window(AppInfo.ApplicationName, config, archiveCollection, m_fpsTracker, m_profiler, this, GlVersion.Major, GlVersion.Minor, GlVersion.Flags,
             () => CheckOpenGLSupport(!commandLineArgs.GlVersion.HasValue));
         m_screenshotGenerator = new(m_window.Renderer);
         m_soundManager.SoundCreated += m_window.JoystickAdapter.RumbleForSoundCreated;
@@ -572,7 +578,9 @@ public partial class Client : IDisposable, IInputManagement
         m_discord.Dispose();
 
         m_window.SetGrabCursor(false);
+#if false
         m_window.WindowState = WindowState.Minimized;
+#endif
         m_console.OnConsoleCommandEvent -= Console_OnCommand;
         m_window.RenderFrame -= Window_MainLoop;
         UnregisterConfigChanges();
@@ -785,7 +793,7 @@ public partial class Client : IDisposable, IInputManagement
         // Force OpenTK to load OpenAL-Soft instead of the Apple implementation of OpenAL on MacOS
         if (OperatingSystem.IsMacOS())
         {
-            #if !AOT
+#if !AOT
             // In "published" builds or other contexts where a Runtime ID (RID) was specified, the .dylib will be
             // in the same directory as the executable.  In "any platform" builds, it'll be in runtimes/osx-arm64/native.
             string runtimePath = Path.Combine(AppContext.BaseDirectory, "runtimes/osx-arm64/native/libopenal.dylib");
@@ -794,7 +802,7 @@ public partial class Client : IDisposable, IInputManagement
             OpenALLibraryNameContainer.OverridePath = Path.Exists(runtimePath)
                 ? runtimePath
                 : noRuntimePath;
-            #endif
+#endif
         }
     }
 }
