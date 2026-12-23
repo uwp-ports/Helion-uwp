@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <!-- Zip assets into pk3 and deploy to appx -->
+  <!-- todo: for some reason this didn't want to deploy so it got messy, see if it can be cleaned up -->
+  <ItemGroup>
+    <AssetSources Include="$(HelionRootDir)Assets\Assets\**\*" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <GeneratedAssetsPk3>$(IntermediateOutputPath)assets.pk3</GeneratedAssetsPk3>
+  </PropertyGroup>
+  
+  <Target Name="PrepareAssetsForAppx"
+          BeforeTargets="AssignTargetPaths"
+          Inputs="@(AssetSources)"
+          Outputs="$(GeneratedAssetsPk3)">
+  
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+  
+    <ZipDirectory
+      SourceDirectory="$(HelionRootDir)Assets\Assets"
+      DestinationFile="$(GeneratedAssetsPk3)"
+      Overwrite="true" />
+  
+    <Message Importance="high" Text="Generated $(GeneratedAssetsPk3)" />
+  </Target>
+  
+  <Target Name="IncludeAssetsPk3" BeforeTargets="AssignTargetPaths" DependsOnTargets="PrepareAssetsForAppx">
+    <ItemGroup>
+      <Content Include="$(GeneratedAssetsPk3)">
+        <Link>assets.pk3</Link>
+        <DeploymentContent>true</DeploymentContent>
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </Content>
+    </ItemGroup>
+  </Target>
+
+
+  <!-- DLL's and other files -->
+  <ItemGroup>
+    <None Include="$(SolutionDir)\lib\uwp-dep\x64\bin\*.dll">
+      <Link>%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Include="$(SolutionDir)\..\Client\SoundFonts\*.sf2">
+      <Link>SoundFonts\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+
+  <!-- Conflict resolution, we want the UWP versions of DLLs -->
+  <Target Name="FixDLLConflicts" AfterTargets="GetPackagingOutputs" BeforeTargets="_ComputeAppxPackagePayload">
+    <ItemGroup>
+      <PackagingOutputs Remove="@(PackagingOutputs)"
+        Condition="('%(PackagingOutputs.TargetPath)' == 'OpenAL32.dll'
+             Or '%(PackagingOutputs.TargetPath)' == 'glfw3.dll'
+             Or '%(PackagingOutputs.TargetPath)' == 'SDL2.dll'
+             Or '%(PackagingOutputs.TargetPath)' == 'zmusic.dll')
+             And $([System.String]::Copy('%(PackagingOutputs.FullPath)').Contains('helion'))" />
+
+      <!-- Dont want this stuff in package -->
+      <PackagingOutputs Remove="@(PackagingOutputs)"
+        Condition="'%(PackagingOutputs.Extension)' == '.lib'
+           Or '%(PackagingOutputs.Extension)' == '.a'" />
+    </ItemGroup>
+
+    <Message Importance="high" Text="Removed conflicting nuget DLLs in favor of UWP bins." />
+  </Target>
+
+</Project>
