@@ -496,7 +496,8 @@ public class OptionsLayer : IGameLayer, IAnimationLayer
             {
                 int size = hover ? 32 : 24;
                 float scale = size / (float)cursorHandle.Dimension.Height;
-                hud.Image(cursor, m_cursorPos, resourceNamespace: ResourceNamespace.Graphics, scale: scale);
+                // uwp: disabled cursor since mouse events dont work without package id hackery
+                //hud.Image(cursor, m_cursorPos, resourceNamespace: ResourceNamespace.Graphics, scale: scale);
             }
         }
         else

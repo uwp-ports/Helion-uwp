@@ -1,0 +1,4 @@
+[submodule "Uwp/lib/uwp-dep"]
+	path = Uwp/lib/uwp-dep
+	url = https://github.com/worleydl/uwp-dep
+	branch = helion

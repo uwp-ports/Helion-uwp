@@ -92,7 +92,8 @@ public class MouseMenu
         {
             var size = hover ? 32 : 24;
             var scale = size / (float)cursorHandle.Dimension.Height;
-            hud.Image(cursor, m_cursorPos, resourceNamespace: ResourceNamespace.Graphics, scale: scale);
+            // uwp: disabled mouse render because user can't move it currently
+            //hud.Image(cursor, m_cursorPos, resourceNamespace: ResourceNamespace.Graphics, scale: scale);
         }
     }
 
