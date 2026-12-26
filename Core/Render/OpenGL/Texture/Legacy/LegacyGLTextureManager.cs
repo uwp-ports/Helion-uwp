@@ -103,6 +103,10 @@ public class LegacyGLTextureManager : GLTextureManager<GLLegacyTexture>
     {
         GL.BindTexture(texture.Target, texture.TextureId);
 
+        // [HACK] uwp: temporary workaround for issue internal to mesa
+        GL.TexParameter(texture.Target, TextureParameterName.TextureSwizzleR, (int)All.Blue);
+        GL.TexParameter(texture.Target, TextureParameterName.TextureSwizzleB, (int)All.Red);
+
         if (resourceNamespace == ResourceNamespace.Sprites || resourceNamespace == ResourceNamespace.Undefined)
             flags = TextureFlags.ClampX | TextureFlags.ClampY;
 
@@ -114,8 +118,9 @@ public class LegacyGLTextureManager : GLTextureManager<GLLegacyTexture>
             IntPtr ptr = new(pixelPtr);
             // Because the C# image format is 'ARGB', we can get it into the
             // RGBA format by doing a BGRA format and then reversing it.
+            // uwp: switched to swizzled rgba due ot mesa issue
             GL.TexImage2D(texture.Target, 0, PixelInternalFormat.Rgba8, image.Width, image.Height, 0,
-                PixelFormat.Bgra, PixelType.UnsignedInt8888Reversed, ptr);
+                PixelFormat.Rgba, PixelType.UnsignedInt8888Reversed, ptr);
         }
 
         GL.GenerateMipmap(GenerateMipmapTarget.Texture2D);
