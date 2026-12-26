@@ -129,11 +129,16 @@ public class LegacyGLTextureManager : GLTextureManager<GLLegacyTexture>
     {
         GL.BindTexture(texture.Target, texture.TextureId);
 
+        // [HACK] uwp: temporary workaround for issue internal to mesa
+        // skyfire fx would trigger drastic slowdown running on mesa with bgra, swizzle to rgba
+        GL.TexParameter(texture.Target, TextureParameterName.TextureSwizzleR, (int)All.Blue);
+        GL.TexParameter(texture.Target, TextureParameterName.TextureSwizzleB, (int)All.Red);
+
         fixed (uint* pixelPtr = imagePixels)
         {
             IntPtr ptr = new(pixelPtr);
             GL.TexSubImage2D(texture.Target, 0, 0, 0, image.Width, image.Height,
-                PixelFormat.Bgra, PixelType.UnsignedInt8888Reversed, ptr);
+                PixelFormat.Rgba, PixelType.UnsignedInt8888Reversed, ptr);
         }
 
         GL.BindTexture(texture.Target, 0);
